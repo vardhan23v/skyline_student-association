@@ -46,7 +46,7 @@ The club's website and operations platform: events with member and non-member ti
 | **Payments** | Disabled | `DEMO_PAYMENTS=false` and no Razorpay keys, so checkout is not available yet. Demo mode or Razorpay keys switch it on |
 
 > [!IMPORTANT]
-> **This is an infrastructure migration, not a data migration.** The original Railway project was under a different Railway account and the data is no longer available, so nothing was imported and the demo seed was not run. The API currently starts with an empty, **ephemeral** SQLite database; anything created is lost when Render restarts or spins down. Attach MySQL before sharing the site.
+> **This is an infrastructure migration, not a data migration.** The original Railway data is no longer available, so nothing was imported. The staging deployment runs with `ALLOW_DEMO_SEED=true` on an **ephemeral** SQLite database: demo events, products and tickets are recreated when the service boots, and anything you create is lost when Render restarts or spins down. Attach MySQL before sharing the site with real users.
 
 > [!WARNING]
 > Earlier versions of this README published demo account passwords. They are **not** reproduced here and must be treated as compromised. The staging deployment seeds with `DEMO_ADMIN_PASSWORD` so the documented admin login is not valid; rotate the ordinary demo user passwords before any real use, and never enable `ALLOW_DEMO_SEED` on a site with real members.
@@ -398,9 +398,13 @@ avn service get skyline-mysql --format '{service_uri}'
 
 ### Data status
 
-There was no data to migrate: the old Railway project belonged to a different Railway account and its database is no longer available. No dump was imported and the demo seed was not run. The deployed database is therefore empty.
+There was no data to migrate: the old Railway project belonged to a different Railway account and its database is no longer available.
 
-Before announcing the move, attach MySQL, create the first admin through the app (never the demo seed), and seed only content you are willing to keep. If a dump ever surfaces:
+The staging API is seeded with the demo club so the site is not empty: 10 events (6 hosted), products, announcements, members, tickets and ledger entries. `ALLOW_DEMO_SEED=true` makes the seed run on boot; because the database is SQLite on Render's ephemeral disk, it re-seeds after a restart and any user-created changes do not survive.
+
+The seeded demo users are `admin@skyline.edu`, `core@skyline.edu`, `member@skyline.edu`, `student@skyline.edu` and `lapsed@skyline.edu`. The two admin accounts use `DEMO_ADMIN_PASSWORD`, set on the Render service and deliberately not documented here; the documented demo admin password is rejected. The ordinary demo users keep the logins in [`database/seeds/001_demo.ts`](database/seeds/001_demo.ts).
+
+Before announcing the move, attach MySQL, set `ALLOW_DEMO_SEED=false` and `SEED_FORCE=false`, create the first admin through the app, and seed only content you are willing to keep. If a dump ever surfaces:
 
 1. Take a fresh dump and a checksum: `mysqldump --single-transaction --routines --triggers … > skyline.sql`.
 2. Import it into the new MySQL database.
