@@ -3,7 +3,7 @@
 > **Superseded in part (Phase 1).** The four roles below (member, volunteer, admin, treasurer) were replaced by two: `admin` and `user`, with membership as a status. Volunteer and treasurer duties now belong to admins, and admin routes live under `/api/admin/*`. Event tickets are members-only registrations. The current routes, roles and error codes are in [`api.md`](api.md); the data model and money rules here still apply. Since Phase 4 the finance summary is admin-only too (the transparency page described here was removed).
 
 **Target:** Skyline Student Association (SSA). One platform for memberships, event ticketing, announcements, merchandise, fundraisers/volunteer tasks, and club finances.
-**Style:** Modular monolith, 3-tier (React SPA → Express REST API → MySQL), deployed as one Node service + MySQL on Railway, with payment, email, object-storage and LLM providers as external services.
+**Style:** Modular monolith, 3-tier (React SPA → Express REST API → MySQL), with the SPA on Vercel and the API on Render, backed by MySQL on Aiven, and payment, email, object-storage and LLM providers as external services.
 
 ---
 
@@ -79,7 +79,7 @@ flowchart LR
 | Files | Cloudinary (or S3-compatible) | Receipts and product images off the API server |
 | Jobs | `node-cron` inside the API process (single instance) | Reminders, pending-order expiry, nightly checks |
 | AI | Gemini / Claude function-calling | Secretary answers from tool results, not free text |
-| Hosting | Railway only — one Node service serves the API **and** the built SPA, plus a Railway MySQL plugin | Single deploy, same origin (no CORS), one domain for QR links and webhooks |
+| Hosting | Vercel (SPA) + Render (API) + Aiven MySQL 8 | Static SPA on a CDN, one small API service, managed MySQL; CORS allow-lists the frontend origin |
 
 ---
 
@@ -395,7 +395,7 @@ Each module folder: `routes.ts` → `controller.ts` → `service.ts` → `repo.t
 - **Input:** zod on every body/param/query; parameterised queries via Knex; `helmet`; rate-limit `/auth/*` and `/checkin`.
 - **Uploads:** type whitelist (jpeg/png/pdf), 5 MB cap, stored outside the API host, served via signed/public CDN URL.
 - **Secrets:** `.env` only; JWT secret, provider keys, webhook secret, DB URL, email key, LLM key.
-- **Transport:** HTTPS only (Railway-issued domain or custom). SPA and API share one origin, so CORS is disabled; enable it only if the frontend is ever split into its own service.
+- **Transport:** HTTPS only (Vercel- and Render-issued domains, or custom). The SPA and API are split across origins, so CORS is enabled with an explicit allow list in `CORS_ORIGINS`; credentials are bearer tokens, not cookies.
 - **Concurrency:** row locks for capacity, conditional updates for stock and check-in, unique keys for idempotency.
 - **Tests:** unit — price selection, capacity, stock reservation, ledger sums, anomaly rules; integration — webhook idempotency (same event twice → one ledger row), double check-in → second rejected.
 - **Logging:** `pino` with request id; webhook payloads stored raw for replay.
@@ -404,32 +404,36 @@ Each module folder: `routes.ts` → `controller.ts` → `service.ts` → `repo.t
 
 ## 15. Deployment
 
-Everything runs on Railway: one Node service + one MySQL plugin in a single project.
+Three managed pieces: the SPA on Vercel, the API on Render, and MySQL on Aiven.
 
 | Component | Where | Notes |
 |---|---|---|
-| SPA + API | Railway Node service (`backend/`) | Express serves `/api/*` and the built SPA from `frontend/dist` with an `index.html` fallback for client routes. Frontend calls `/api` relative — no `VITE_API_URL`. |
-| DB | Railway MySQL plugin | `DATABASE_URL` injected as a reference variable; migrations run in the start command |
+| SPA | Vercel, root directory `frontend/` | Static `dist` from Vite, SPA fallback and asset caching in `frontend/vercel.json`. Calls the API with an absolute base from `VITE_API_BASE_URL`. |
+| API | Render web service (`render.yaml`), Node 22 | Express serves `/api/*` only. Health check `/health` (plain `ok`); `/api/health` stays JSON for clients. |
+| DB | Aiven for MySQL 8 | `DATABASE_URL` is a `mysql://` URI; migrations run in the start command |
 | Files | Cloudinary | Unsigned upload preset for receipts restricted by folder + size |
-| Payments | Razorpay test mode for demo | Webhook URL = `https://skyline-student-association.up.railway.app/api/webhooks/payment` |
-| Jobs | Same Node process (`node-cron`) | Keep replicas = 1 so jobs don't double-run |
+| Payments | Razorpay test mode for demo | Webhook URL = `https://skyline-student-association-api.onrender.com/api/webhooks/payment` |
+| Jobs | Same API process (`node-cron`) | One instance so jobs don't double-run; the free Render plan sleeps when idle |
 
-Build & start (root `package.json` or `railway.json`):
+Build & start (Render, repo root so Knex can see `database/migrations`):
 
 ```
-build: npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci && npm --prefix backend run build
+build: npm --prefix backend ci --include=dev && npm --prefix backend run build
 start: npm --prefix backend run migrate && npm --prefix backend start
 ```
 
-Express wiring:
+Vercel build: `npm ci --include=dev && npm run build` inside `frontend/`, output `dist`.
+
+Express wiring (API only; the SPA is no longer served by Express in production):
 
 ```ts
+app.use(cors(allowedOrigins));   // CORS_ORIGINS allow list, `*` wildcards supported
 app.use('/api', apiRouter);
-app.use(express.static(path.join(__dirname, '../../frontend/dist')));
-app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '../../frontend/dist/index.html')));
 ```
 
-Railway settings: Root Directory = repo root (so the build can see both folders); generate a public domain; set `PORT` from `process.env.PORT`; health check path `/api/health`.
+Render settings: Root Directory = repo root, branch = the release branch, health check path `/health`, `PORT` injected by Render. Set `APP_URL` to the Vercel origin and `CORS_ORIGINS` to the same origin (plus preview patterns) so QR links and browser calls both work.
+
+> The SPA keeps byte-identical copies of `password-rules.ts` and `common-passwords.txt` under `frontend/src/` because Vercel builds from the `frontend/` root; `backend/test/shared-parity.test.ts` enforces they match the backend originals.
 
 ---
 

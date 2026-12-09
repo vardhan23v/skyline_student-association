@@ -5,12 +5,12 @@
 # 🌅 Skyline Student Association
 
 **Many students, one horizon.**
-The club's website and operations platform: events with member and non-member ticketing, memberships and dues, a merch shop, fundraisers, announcements, door check-in and an append-only ledger. One TypeScript codebase, one mobile-first UI, one deploy on Railway.
+The club's website and operations platform: events with member and non-member ticketing, memberships and dues, a merch shop, fundraisers, announcements, door check-in and an append-only ledger. One TypeScript codebase, one mobile-first UI, a React SPA on Vercel and a Node API on Render.
 
-[![Live Demo](https://img.shields.io/badge/Demo-Live-C1121F?style=for-the-badge&logo=railway&logoColor=F6E9CE&labelColor=0B0B0D)](https://skyline-student-association.up.railway.app)
-[![App Status](https://img.shields.io/website?url=https%3A%2F%2Fskyline-student-association.up.railway.app&style=for-the-badge&label=App&up_message=online&down_message=offline&up_color=0E9F6E&labelColor=0B0B0D)](https://skyline-student-association.up.railway.app)
-[![API Status](https://img.shields.io/website?url=https%3A%2F%2Fskyline-student-association.up.railway.app%2Fapi%2Fhealth&style=for-the-badge&label=API&up_message=healthy&down_message=down&up_color=0E9F6E&labelColor=0B0B0D)](https://skyline-student-association.up.railway.app/api/health)
-[![API Tests](https://img.shields.io/badge/API_Tests-116_passing-8FD0A4?style=for-the-badge&logo=vitest&logoColor=white&labelColor=0B0B0D)](#-testing--quality)
+[![Live Demo](https://img.shields.io/badge/Demo-Live-C1121F?style=for-the-badge&logo=vercel&logoColor=F6E9CE&labelColor=0B0B0D)](https://skyline-student-association-delta.vercel.app)
+[![App Status](https://img.shields.io/website?url=https%3A%2F%2Fskyline-student-association-delta.vercel.app&style=for-the-badge&label=App&up_message=online&down_message=offline&up_color=0E9F6E&labelColor=0B0B0D)](https://skyline-student-association-delta.vercel.app)
+[![API Status](https://img.shields.io/website?url=https%3A%2F%2Fskyline-student-association-api.onrender.com%2Fapi%2Fhealth&style=for-the-badge&label=API&up_message=healthy&down_message=down&up_color=0E9F6E&labelColor=0B0B0D)](https://skyline-student-association-api.onrender.com/api/health)
+[![API Tests](https://img.shields.io/badge/API_Tests-176_passing-8FD0A4?style=for-the-badge&logo=vitest&logoColor=white&labelColor=0B0B0D)](#-testing--quality)
 [![Last Commit](https://img.shields.io/github/last-commit/vardhan23v/skyline_student-association/main?style=for-the-badge&color=F6E9CE&label=Last%20Commit&labelColor=0B0B0D)](https://github.com/vardhan23v/skyline_student-association/commits/main)
 
 [![React](https://img.shields.io/badge/React-18.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -21,12 +21,13 @@ The club's website and operations platform: events with member and non-member ti
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.x-0055FF?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion/)
 [![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![MySQL](https://img.shields.io/badge/MySQL-Railway-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Knex](https://img.shields.io/badge/Knex-Migrations-D26B38?style=for-the-badge&logo=knexdotjs&logoColor=white)](https://knexjs.org/)
 [![Zod](https://img.shields.io/badge/Zod-3.x-3E67B1?style=for-the-badge&logo=zod&logoColor=white)](https://zod.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-Supertest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![Playwright](https://img.shields.io/badge/Playwright-Responsive-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
-[![Railway](https://img.shields.io/badge/Railway-Deployed-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+[![Render](https://img.shields.io/badge/Render-API-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
 [![Razorpay](https://img.shields.io/badge/Razorpay-Demo_mode-0C2451?style=for-the-badge&logo=razorpay&logoColor=white)](https://razorpay.com/)
 
 [Live demo](#-live-demo) · [Quick start](#-quick-start) · [Architecture](#-architecture) · [API](#-api-reference) · [Domain rules](#-domain-rules) · [Deployment](#%EF%B8%8F-deployment) · [Runbook](#-operations-runbook) · [Contributing](#-contributing)
@@ -39,23 +40,16 @@ The club's website and operations platform: events with member and non-member ti
 
 | | URL | Notes |
 |---|---|---|
-| **App** | https://skyline-student-association.up.railway.app | React SPA and API on one origin, served by one Express process |
-| **API** | https://skyline-student-association.up.railway.app/api | [`/api/health`](https://skyline-student-association.up.railway.app/api/health) returns JSON, `/health` a plain `ok` for Railway |
-| **Database** | Railway MySQL | Private network only; Knex migrations run on every boot |
+| **App** | https://skyline-student-association-delta.vercel.app | React SPA on Vercel; every `/api` call goes to the Render service |
+| **API** | https://skyline-student-association-api.onrender.com/api | [`/api/health`](https://skyline-student-association-api.onrender.com/api/health) returns JSON, `/health` a plain `ok` for Render |
+| **Database** | Aiven for MySQL 8 | External managed MySQL; Knex migrations run on every boot |
 | **Payments** | Demo mode | `DEMO_PAYMENTS=true`: every checkout shows **Pay (demo)** and settles through the real server path. Razorpay is wired and switches on with keys |
 
-Sign in with a demo account:
-
-| Role | Email | Password | State |
-|---|---|---|---|
-| Admin | `admin@skyline.edu` | `Control#Room26` | Full control |
-| Admin | `core@skyline.edu` | `Second#Desk26` | Second admin, for splitting fundraiser tasks (fresh seeds only) |
-| User · member | `member@skyline.edu` | `Gala#Night26` | Active until 30 June; tickets for CodeStorm 2026 and the Spring Gala; three orders |
-| User · non-member | `student@skyline.edu` | `Campus#Walk26` | No membership; can join or register at non-member prices |
-| User · lapsed | `lapsed@skyline.edu` | `Renew#Later26` | Membership ended 30 days ago; listed under "Who owes what" (fresh seeds only) |
+> [!IMPORTANT]
+> **The production database is empty until the Railway data is imported.** This migration could not reach the original Railway project (it lives under a different Railway account), so no demo seed was loaded and no users exist yet. See [Deployment](#%EF%B8%8F-deployment) for the import and first-admin steps.
 
 > [!WARNING]
-> These passwords are public. Rotate them or delete the accounts before real use. Real students already use the live site.
+> Earlier versions of this README published demo account passwords. They are **not** reproduced here and must be treated as compromised. Rotate every seeded password before loading any demo data, and never enable `ALLOW_DEMO_SEED` on a site with real members.
 
 ---
 
@@ -101,9 +95,9 @@ Open http://localhost:5173 and sign in with a [demo account](#-live-demo).
 | Script | What it does |
 |---|---|
 | `npm run dev:backend` / `npm run dev:frontend` | `tsx watch` API on :3000 · Vite on :5173 |
-| `npm run build` (root) | Clean installs, `tsc -b && vite build` for the SPA, `tsc` for the API. What Railway runs |
-| `npm start` (root) | Migrate → seed if `ALLOW_DEMO_SEED=true` → `node backend/dist/server.js` |
-| `npm test` | 149 vitest + supertest API tests on an in-memory SQLite database |
+| `npm run build` (root) | Clean installs, `tsc -b && vite build` for the SPA, `tsc` for the API. What local CI and the platforms mirror |
+| `npm start` (root) | Migrate → seed if `ALLOW_DEMO_SEED=true` → `node backend/dist/server.js` (the single-service fallback) |
+| `npm test` | 176 vitest + supertest API tests on an in-memory SQLite database |
 | `npm --prefix frontend test` | Frontend unit tests (share messages, old admin link redirects) |
 | `npm --prefix backend run typecheck` · `npm --prefix frontend run typecheck` | Strict type checks |
 | `npm --prefix backend run migrate` · `migrate:rollback` · `seed` | Schema and demo data for whatever `DATABASE_URL` points at |
@@ -116,23 +110,23 @@ Open http://localhost:5173 and sign in with a [demo account](#-live-demo).
 ## 🏗 Architecture
 
 <p align="center">
-  <img src="docs/architecture.svg" alt="Browsers reach one Railway web service (Express serving the React SPA and the /api) backed by Railway MySQL, with Razorpay, Resend, Cloudinary and Anthropic as external services" width="100%" />
+  <img src="docs/architecture.svg" alt="Browsers reach the React SPA on Vercel, which calls the Express API on Render backed by MySQL, with Razorpay, Resend, Cloudinary and Anthropic as external services" width="100%" />
 </p>
 
 ```mermaid
 flowchart LR
-  subgraph Client["Browser"]
+  subgraph Vercel["Vercel"]
     SPA["React 18 + Vite<br/>TanStack Query · React Router"]
   end
-  subgraph Railway["Railway project"]
-    WEB["web service · Node 22<br/>Express: /api + frontend/dist<br/>node-cron · SSE"]
-    DB[("MySQL")]
+  subgraph Render["Render"]
+    WEB["web service · Node 22<br/>Express /api<br/>node-cron · SSE"]
   end
+  DB[("MySQL 8<br/>Aiven")]
   RZP["Razorpay"]
   MAIL["Resend"]
   CDN["Cloudinary"]
   LLM["Anthropic"]
-  SPA -- "HTTPS · Bearer JWT · JSON" --> WEB
+  SPA -- "HTTPS · Bearer JWT · CORS allow list" --> WEB
   WEB -- "Knex · transactions · row locks" --> DB
   WEB -. "orders + signed webhook" .-> RZP
   WEB -. "email" .-> MAIL
@@ -171,21 +165,23 @@ flowchart LR
 │   ├── public/                    # brand, fonts, media, og-image
 │   └── tests/                     # Playwright responsive checks
 ├── docs/                          # api.md · architecture.md · design.md · architecture.svg
-├── package.json                   # root build/start used by Railway
-└── railway.json                   # build, start, health check
+├── package.json                   # root build/start fallback
+├── vercel.json                    # absent by design; Vercel config lives in frontend/vercel.json
+├── render.yaml                    # Render Blueprint: API web service
+└── railway.json                   # retained: single-service rollback path
 ```
 
 ### Design decisions
 
 | Decision | Why |
 |---|---|
-| One Express process serves the SPA and `/api` | One origin: no CORS, no API URL to configure, one deploy. `/assets/*` is cached immutable for a year and `index.html` is `no-cache`, so a deploy lands on the next page load. |
+| Frontend on Vercel, API on Render | The SPA is a static bundle on Vercel's CDN; Express only serves `/api`. `VITE_API_BASE_URL` sets the API origin at build time and the API allows exactly the configured browser origins. `/assets/*` stays immutable for a year, `index.html` revalidates. |
 | Two roles; membership is a **status** | `admin` and `user` only. A member is a user with an active `memberships` row, so lapsing or renewing never touches permissions. |
 | One `settlePayment()` path | Razorpay's webhook, the demo checkout and admin cash all confirm tickets, orders and memberships the same way and write exactly one ledger row. |
 | Append-only ledger, derived reports | Balance, event revenue and fundraiser progress are sums over `ledger_entries`; mistakes are fixed with reversing entries, never edits. |
 | Seat and stock holds under a row lock | `SELECT … FOR UPDATE` on the event row plus a pending ticket holds the seat; the gateway call happens after the lock is released so a slow provider can't stall an event. |
 | Club time zone for every calendar rule | Expiry, overdue tasks, days left and the cron schedules use `APP_TIMEZONE` (IST), not the UTC date, which is a day behind before 05:30. |
-| In-process SSE and cron, `numReplicas: 1` | Enough for one club; scaling out needs Redis pub/sub and a job lock. |
+| In-process SSE and cron, one API instance | Enough for one club; the Render service runs a single instance. Scaling out needs Redis pub/sub and a job lock. |
 | Demo payments behind a flag | The full flow is demoable without a merchant account. With Razorpay keys set, demo confirm is refused. |
 | SQLite locally and in tests | Zero setup and fast suites; migrations handle the MySQL/SQLite differences (enum rebuilds, booleans, date strings). |
 
@@ -197,9 +193,11 @@ Read and validated in [`backend/src/config/env.ts`](backend/src/config/env.ts); 
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | empty → SQLite | `mysql://…`; `${{MySQL.MYSQL_URL}}` on Railway |
-| `NODE_ENV` | `development` | `production` on Railway |
-| `APP_URL` | `http://localhost:$PORT` | **Required in prod.** Public origin, no trailing slash. Builds email links; other hostnames get a 301 to it |
+| `DATABASE_URL` | empty → SQLite | `mysql://…`; the Aiven for MySQL 8 connection URI on Render |
+| `NODE_ENV` | `development` | `production` on Render |
+| `APP_URL` | `http://localhost:$PORT` | **Required in prod.** Public **frontend** origin, no trailing slash. Builds email links and QR targets; other hostnames get a 301 to it |
+| `CORS_ORIGINS` | local Vite dev origin | **Required when split.** Comma-separated browser origins allowed to call the API; `https://*.vercel.app` wildcards supported |
+| `VITE_API_BASE_URL` | `/api` | Build time on Vercel. Absolute API origin, e.g. `https://<service>.onrender.com/api` |
 | `VITE_APP_URL` | — | Build time. Canonical and Open Graph URLs in `index.html` |
 | `JWT_SECRET` / `QR_SECRET` | dev placeholders | **Required in prod**, 16+ / 8+ chars and different from each other. JWTs last 24 h |
 | `DEMO_PAYMENTS` | `false` | `true` enables **Pay (demo)** while no Razorpay keys are set |
@@ -211,7 +209,7 @@ Read and validated in [`backend/src/config/env.ts`](backend/src/config/env.ts); 
 | `RESEND_API_KEY` · `EMAIL_FROM` | — · `ssa@example.com` | Email; without a key, emails are logged |
 | `CLOUDINARY_URL` | — | Receipt storage; inline otherwise |
 | `LLM_API_KEY` | — | AI Secretary model; a keyword router over the same tools otherwise |
-| `PORT` | `3000` | Railway injects it; don't set it there |
+| `PORT` | `3000` | Render injects it; don't set it there |
 
 ---
 
@@ -346,26 +344,73 @@ Conventions: money is `DECIMAL(12,2)`; calendar dates are `DATE` in the club tim
 
 ## ☁️ Deployment
 
-One Railway project with two services, **web** (this repo) and **MySQL**. `railway.json` runs the root `npm run build`, then `npm start`: migrations, the demo seed if enabled, then the server. Health check: `/health`.
+Three managed pieces, one codebase:
+
+| Piece | Platform | What it runs |
+|---|---|---|
+| Frontend | **Vercel** (root directory `frontend/`) | React 18 + Vite static bundle from `frontend/dist`; SPA rewrites in `frontend/vercel.json` |
+| API | **Render** (`render.yaml`) | Node 22 Express service; migrations on boot, then `backend/dist/server.js`; health check `/health` |
+| Database | **Aiven for MySQL 8** | External managed MySQL; `DATABASE_URL` is a plain `mysql://` URI |
+
+The split is why there are two new settings: the SPA gets the API origin at build time (`VITE_API_BASE_URL`), and the API allows exactly the configured browser origins (`CORS_ORIGINS`). `APP_URL` stays the **frontend** origin so email links and QR codes open the SPA.
+
+### Render (API)
+
+The Blueprint in [`render.yaml`](render.yaml) creates one free web service. Secrets are `sync: false`, so they are set once in the dashboard (or with the CLI) and never committed:
 
 ```bash
-railway up --service web          # GitHub isn't connected to Railway, so a push alone doesn't deploy
+render blueprints validate render.yaml
+render deploys create <service-id> --confirm          # redeploy the current branch
 ```
+
+Build: `npm --prefix backend ci --include=dev && npm --prefix backend run build`
+Start: `npm --prefix backend run migrate && npm --prefix backend start`
+
+Set at minimum `DATABASE_URL`, `APP_URL`, `CORS_ORIGINS`, `JWT_SECRET`, `QR_SECRET`, and `NODE_ENV=production`. Generate the two secrets with `openssl rand -hex 48` and never paste them into a commit, an issue or a log.
+
+> [!NOTE]
+> The free Render plan spins the API down after ~15 minutes idle, so the first request afterwards waits for a cold start. In-process cron jobs and the admin SSE order stream only run while the service is awake. Move to a paid instance before relying on scheduled reminders in production.
+
+### Vercel (frontend)
+
+Project root is `frontend/`; build with `npm run build`, output `dist`. `frontend/vercel.json` supplies the SPA fallback and long-lived asset caching. `frontend/src/lib/password-rules.ts` and `frontend/src/data/common-passwords.txt` are byte-identical copies of the backend files so the frontend builds without reaching outside its root; `backend/test/shared-parity.test.ts` fails if they drift.
+
+```bash
+vercel link --project skyline-student-association
+vercel env add VITE_API_BASE_URL production,preview   # https://<service>.onrender.com/api
+vercel env add VITE_APP_URL production                # https://<frontend-domain>
+vercel deploy            # preview
+vercel deploy --prod     # production
+```
+
+### Database (Aiven for MySQL 8)
+
+Create a free MySQL 8 service, then a database and user, and copy the service URI into Render's `DATABASE_URL` (append `?ssl-mode=required` if the provider's URI does not include TLS). Knex migrations run automatically on every boot; they are additive and safe to re-run.
+
+```bash
+avn service create skyline-mysql -t mysql --plan free --cloud <cloud>
+avn service get skyline-mysql --format '{service_uri}'
+```
+
+### Importing the Railway data
+
+The original Railway project is under a different Railway account and was not reachable from this migration, so **no production data has been imported and no demo seed was run**. When a dump is available:
+
+1. Take a fresh dump and a checksum: `mysqldump --single-transaction --routines --triggers … > skyline.sql`.
+2. Import into Aiven: `mysql --host … --user … -p skyline < skyline.sql`.
+3. Compare row counts for `users`, `events`, `registrations`, `orders`, `payments`, `ledger_entries`, `fundraisers` and `tasks` against the source.
+4. Boot the API and confirm `/api/stats` matches the source; check the append-only ledger totals before announcing the move.
+5. Create or rotate the first admin account through the app, not the demo seed. Never set `ALLOW_DEMO_SEED=true` against imported data.
 
 ### Domain
-Live at **`https://skyline-student-association.up.railway.app`**. `APP_URL` and `VITE_APP_URL` point at it, and any other hostname gets a 301 (except `/health`, `/api/health` and `/api/webhooks/*`). To move to a custom domain:
 
-```bash
-railway variables --service web --set "APP_URL=https://<domain>" --set "VITE_APP_URL=https://<domain>" --skip-deploys
-railway up --service web
-```
-
-Then update the Razorpay webhook (`https://<domain>/api/webhooks/payment`), the Resend sender domain and the repo's Website field.
+Production lives at **`https://skyline-student-association-delta.vercel.app`**, calling **`https://skyline-student-association-api.onrender.com/api`**. To move to a custom domain, add it on Vercel, then update Render's `APP_URL` and `CORS_ORIGINS`, Vercel's `VITE_APP_URL`, and redeploy both. Then update the Razorpay webhook (`https://<api-domain>/api/webhooks/payment`), the Resend sender domain and the repo's Website field.
 
 ### Going live with payments
-1. Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `PAYMENT_WEBHOOK_SECRET` on the `web` service.
-2. Point the Razorpay webhook at `/api/webhooks/payment`.
+1. Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `PAYMENT_WEBHOOK_SECRET` on the Render service.
+2. Point the Razorpay webhook at `/api/webhooks/payment` on the **API** host.
 3. Remove `DEMO_PAYMENTS` and redeploy.
+
 
 ---
 
@@ -373,10 +418,11 @@ Then update the Razorpay webhook (`https://<domain>/api/webhooks/payment`), the 
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Deploy crashes: `Missing required setting(s) in production: APP_URL` | `APP_URL` (or `JWT_SECRET` / `QR_SECRET`) not set | Set it on the `web` service, redeploy |
-| A link lands on Railway's *Not Found* page | Browser cached the old domain's 301 | Clear cached images and files, or open in Incognito; `curl -I` the URL to confirm |
+| Deploy crashes: `Missing required setting(s) in production: APP_URL` | `APP_URL` (or `JWT_SECRET` / `QR_SECRET`) not set | Set it on the Render service, redeploy |
+| API calls fail from the browser with a CORS error | `CORS_ORIGINS` does not list the frontend origin | Add the exact origin (or a `https://*.vercel.app` pattern) on Render and redeploy |
+| A link lands on the old Railway *Not Found* page | Browser cached the old domain's 301 | Clear cached images and files, or open in Incognito; `curl -I` the URL to confirm |
 | `knex: migration directory is corrupt` | A migration file was renamed or deleted after it ran, e.g. Finder's `… 2.ts` copies | Restore the file, or delete its row from `knex_migrations` |
-| Build fails on files ending in ` 2.ts` | Duplicate files from a copy; `railway up` uploads untracked files too | Delete them: `git ls-files --others --exclude-standard` |
+| Build fails on files ending in ` 2.ts` | Duplicate files from a copy that the build still uploads | Delete them: `git ls-files --others --exclude-standard` |
 | `[seed] skipped: database already has users` | Expected: the seed never wipes a live database | Use the admin UI; `SEED_FORCE=true` for one boot only if you mean to wipe |
 | Checkout says the demo route is missing | `DEMO_PAYMENTS` off, or Razorpay keys are set | Set `DEMO_PAYMENTS=true` with no keys, or finish the Razorpay setup |
 | Every Razorpay webhook is rejected | `PAYMENT_WEBHOOK_SECRET` unset | Set it to the dashboard's webhook secret |
@@ -389,7 +435,7 @@ Then update the Razorpay webhook (`https://<domain>/api/webhooks/payment`), the 
 ## 🧪 Testing & quality
 
 ```bash
-npm test                                         # 149 API tests, in-memory SQLite
+npm test                                         # 176 API tests, in-memory SQLite
 npm --prefix frontend test                       # frontend unit tests
 npm --prefix backend run typecheck               # strict, API
 npm --prefix frontend run typecheck              # strict, SPA

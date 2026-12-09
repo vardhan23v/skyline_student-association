@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <title>Skyline Student Association: system architecture</title>
-  <desc>Browsers reach one Railway web service (Express serving the React SPA and the /api) backed by Railway MySQL, with Razorpay, Resend, Cloudinary and Anthropic as external services.</desc>
+  <desc>Browsers reach the React SPA on Vercel, which calls the Express API on Render, backed by MySQL on Aiven, with Razorpay, Resend, Cloudinary and Anthropic as external services.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#141015"/><stop offset="1" stop-color="#0B0B0D"/>
@@ -33,7 +33,7 @@
   <!-- Title -->
   <text x="40" y="52" fill="#FF6B5E" font-family="'Snell Roundhand', 'Apple Chancery', cursive" font-size="34" font-style="italic">skyline</text>
   <text x="162" y="52" fill="#F6E9CE" font-size="26" font-weight="800" letter-spacing="0.06em">ARCHITECTURE</text>
-  <text x="40" y="78" class="s">One Railway project · one Node service serves the SPA and the API from a single origin · MySQL for state</text>
+  <text x="40" y="78" class="s">React SPA on Vercel · Express API on Render · MySQL 8 on Aiven · Razorpay, Resend, Cloudinary, Anthropic</text>
 
   <!-- Clients -->
   <rect x="40" y="110" width="220" height="250" class="box"/>
@@ -45,22 +45,22 @@
   <rect x="58" y="284" width="184" height="54" class="accent"/>
   <text x="72" y="308" class="t">Admins</text><text x="72" y="326" class="s">/admin · check-in · finance</text>
 
-  <!-- Railway edge -->
+  <!-- Vercel edge -->
   <rect x="300" y="110" width="160" height="250" class="box"/>
-  <text x="322" y="140" class="k">RAILWAY EDGE</text>
+  <text x="322" y="140" class="k">VERCEL EDGE</text>
   <text x="322" y="176" class="t">HTTPS · TLS</text>
   <text x="322" y="200" class="t">gzip</text>
-  <text x="322" y="224" class="t">*.up.railway.app</text>
-  <text x="322" y="262" class="s">Old hostname →</text>
-  <text x="322" y="280" class="s">301 to APP_URL</text>
+  <text x="322" y="224" class="t">*.vercel.app</text>
+  <text x="322" y="262" class="s">APP_URL host →</text>
+  <text x="322" y="280" class="s">canonical 301</text>
   <text x="322" y="298" class="s">(except /health,</text>
-  <text x="322" y="316" class="s">/api/webhooks/*)</text>
+  <text x="322" y="316" class="s">/api/*)</text>
 
   <path d="M260 235 H296" class="line" marker-end="url(#arrow)"/>
 
   <!-- Web service -->
   <rect x="500" y="110" width="660" height="430" class="box"/>
-  <text x="522" y="140" class="k">RAILWAY SERVICE · web · NODE 22 · EXPRESS · numReplicas 1</text>
+  <text x="522" y="140" class="k">VERCEL · REACT SPA    +    RENDER · EXPRESS API · NODE 22 · ONE INSTANCE</text>
   <path d="M460 235 H496" class="line" marker-end="url(#arrow)"/>
 
   <!-- SPA -->
@@ -111,7 +111,7 @@
 
   <!-- MySQL -->
   <rect x="500" y="590" width="300" height="130" class="box"/>
-  <text x="522" y="620" class="k">RAILWAY · MySQL</text>
+  <text x="522" y="620" class="k">AIVEN · MySQL 8</text>
   <text x="522" y="648" class="t">Knex migrations on every start</text>
   <text x="522" y="670" class="s">users · members · memberships · events · tickets</text>
   <text x="522" y="688" class="s">products · orders · payments · append-only ledger</text>
@@ -140,7 +140,7 @@
   <text x="62" y="624" class="t">Playwright</text><text x="230" y="624" class="s">360 · 390 · 768 · 1280 px</text>
   <text x="62" y="646" class="t">Mobile-first</text><text x="230" y="646" class="s">no sideways scroll at 320 px</text>
   <text x="62" y="668" class="t">Accessibility</text><text x="230" y="668" class="s">44 px targets, AA contrast</text>
-  <text x="62" y="690" class="t">Deploy</text><text x="230" y="690" class="s">railway up · health /health</text>
+  <text x="62" y="690" class="t">Deploy</text><text x="230" y="690" class="s">vercel --prod · render deploy · /health</text>
 
   <!-- Legend for line styles -->
   <path d="M500 742 H540" class="line"/><text x="548" y="746" class="s">internal</text>
