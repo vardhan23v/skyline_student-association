@@ -18,7 +18,7 @@ services:
     branch: main
     autoDeployTrigger: commit
     buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend run build
-    startCommand: npm --prefix backend run migrate && npm --prefix backend start
+    startCommand: npm --prefix backend run migrate && npm --prefix backend run seed:if-enabled && npm --prefix backend start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -35,6 +35,9 @@ services:
         value: 'false'
       - key: SEED_FORCE
         value: 'false'
+      # Staging only: replaces both seeded admin passwords so the documented demo admin login cannot be used.
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
       # Public origin of the Vercel site: email links and the non-API 301 target.
       - key: APP_URL
         sync: false

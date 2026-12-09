@@ -79,7 +79,7 @@ Unpaid holds (a ticket seat, reserved stock) expire after `PENDING_HOLD_MINUTES`
 
 | Method | Path | Role | Purpose | Status |
 |---|---|---|---|---|
-| GET | `/health` (no `/api`) | public | Railway health check, plain `ok` | changed (now served by Express) |
+| GET | `/health` (no `/api`) | public | Render health check, plain `ok` | changed (now served by Express) |
 | GET | `/api/health` | public | JSON health | unchanged |
 | GET | `/api/stats` | public | Landing-page counts from the database: `{ events_hosted, upcoming_events, members, students, tickets_issued, as_of }`. No money. Cached 60 s | added |
 | POST | `/api/auth/register` | public | Create an account. Always role `user`; optional `student_id` creates the member profile | changed (role `user`) |
@@ -213,7 +213,7 @@ A Server-Sent Events stream for the admin dashboard.
 - **Auth:** `EventSource` can't send headers, so pass the admin JWT as `?token=`. It's verified exactly like a Bearer token: a user token gets 403, a bad one 401. Query strings are never written to the request log.
 - **Events:** `event: order` with the admin row as `data`, whenever an order is created, paid, fulfilled, cancelled or expires.
 - **Heartbeat:** a `: ping` comment every 25 s; `retry: 5000`.
-- **Limit:** the event bus is in-process, which works because the service runs as a single Railway instance (`numReplicas: 1`). More replicas would need Redis pub/sub or similar.
+- **Limit:** the event bus is in-process, which works because the service runs as a single Render instance. More replicas would need Redis pub/sub or similar.
 
 ## Environment (new in Phase 1)
 

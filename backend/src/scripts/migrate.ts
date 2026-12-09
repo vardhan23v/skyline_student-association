@@ -1,4 +1,4 @@
-/** `tsx src/scripts/migrate.ts [latest|rollback|seed]` — used by `npm run migrate` / `npm run seed` and the Railway start command. */
+/** `tsx src/scripts/migrate.ts [latest|rollback|seed]` — used by `npm run migrate` / `npm run seed` and the Render start command. */
 import { getDb } from '../config/db';
 import { logger } from '../lib/logger';
 

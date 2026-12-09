@@ -2,3 +2,5 @@ tests/screenshots/
 tests/.tokens.json
 test-results/
 playwright-report/
+.vercel
+.env*.local

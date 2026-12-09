@@ -3,7 +3,7 @@ import { logger } from '../../lib/logger';
 import { adminOrderRow } from './service';
 
 /**
- * In-process order bus for GET /api/admin/orders/stream. One Railway instance (numReplicas 1) means every write
+ * In-process order bus for GET /api/admin/orders/stream. One Render instance means every write
  * happens in this process, so no broker is needed; with replicas > 1 this must move to Redis pub/sub or similar.
  */
 export const orderBus = new EventEmitter();
