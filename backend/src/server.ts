@@ -10,7 +10,7 @@ process.on('unhandledRejection', (err) => logger.error({ err }, 'unhandled promi
 async function main() {
   await getDb().raw('select 1');
   const app = createApp();
-  app.listen(env.PORT, () => logger.info({ port: env.PORT, env: env.NODE_ENV }, 'SSA API listening'));
+  app.listen(env.PORT, '0.0.0.0', () => logger.info({ port: env.PORT, env: env.NODE_ENV }, 'SSA API listening'));
   startJobs();
 }
 main().catch((err) => { logger.error({ err }, 'failed to start'); process.exit(1); });

@@ -1,0 +1,65 @@
+# Render Blueprint for the split deployment.
+#
+# The API keeps the repository root as its root directory because Knex resolves
+# ../../database/migrations from backend/dist/config, and the build needs the shared TS config.
+# The frontend is deployed separately on Vercel (see vercel.json).
+#
+# MySQL is NOT defined here: Render has no managed MySQL and this workspace has no payment method
+# for a private service + disk. The API points at an external MySQL 8 via DATABASE_URL.
+previews:
+  generation: off
+
+services:
+  - type: web
+    name: skyline-student-association-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend run build
+    startCommand: npm --prefix backend run migrate && npm --prefix backend start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: PENDING_HOLD_MINUTES
+        value: '15'
+      - key: MEMBERSHIP_YEAR_END
+        value: 06-30
+      - key: DEMO_PAYMENTS
+        value: 'false'
+      - key: ALLOW_DEMO_SEED
+        value: 'false'
+      - key: SEED_FORCE
+        value: 'false'
+      # Public origin of the Vercel site: email links and the non-API 301 target.
+      - key: APP_URL
+        sync: false
+      # Browser origins allowed to call the API (Vercel production + preview deployments).
+      - key: CORS_ORIGINS
+        sync: false
+      # MySQL 8 connection string: mysql://USER:PASSWORD@HOST:PORT/DATABASE
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: QR_SECRET
+        generateValue: true
+      # Optional integrations; the app degrades gracefully when they are empty.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false

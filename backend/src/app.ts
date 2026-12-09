@@ -8,8 +8,9 @@ import { parseAuth, queryTokenAuth, requireAuth } from './middleware/auth';
 import { errorHandler, asyncHandler } from './middleware/errorHandler';
 import { logger } from './lib/logger';
 import { unauthorized } from './lib/errors';
-import { env, isProd, isTest } from './config/env';
+import { env, isProd, isTest, allowedOrigins } from './config/env';
 import { canonicalHost } from './middleware/canonicalHost';
+import { cors } from './middleware/cors';
 import { getDb } from './config/db';
 import { authRouter } from './modules/auth/routes';
 import { membershipInfoRouter, membershipsRouter } from './modules/memberships/routes';
@@ -36,6 +37,8 @@ export function createApp() {
   if (!isTest) app.use(pinoHttp({ logger, serializers: { req: (r) => ({ id: r.id, method: r.method, url: String(r.url).split('?')[0] }) } }));
   // Production: one public hostname (APP_URL). Old ones get a 301 to the same path; health and webhooks still answer.
   if (isProd) app.use(canonicalHost(env.APP_URL));
+  // The SPA may now be on another origin (Vercel): allow exactly the configured browser origins.
+  app.use(cors(allowedOrigins));
   app.get('/health', (_req, res) => res.type('text').send('ok'));
 
   const api = express.Router();

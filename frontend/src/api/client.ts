@@ -1,4 +1,5 @@
 import { getToken, clearToken } from '@/auth/token';
+import { apiUrl } from '@/lib/apiBase';
 import type { MembershipOffer } from './types';
 
 export class ApiError extends Error {
@@ -11,14 +12,14 @@ export class MembershipRequiredError extends ApiError {
 }
 export const isMembershipRequired = (e: unknown): e is MembershipRequiredError => e instanceof MembershipRequiredError;
 
-/** Typed fetch wrapper. Calls `/api` relative — same origin in production. */
+/** Typed fetch wrapper. Same origin in dev/single-service; the backend origin when VITE_API_BASE_URL is set. */
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = { ...(init.headers as any) };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   let body = init.body;
   if (init.json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(init.json); }
-  const res = await fetch(`/api${path}`, { ...init, headers, body });
+  const res = await fetch(apiUrl(path), { ...init, headers, body });
   // A rejected token means the session is over: drop it and tell AuthProvider, which sends the user to /login?next=….
   // Without a token a 401 is just "wrong password" on the login form, so leave that to the caller.
   if (res.status === 401 && token) { clearToken(); window.dispatchEvent(new Event('ssa:unauthorized')); }

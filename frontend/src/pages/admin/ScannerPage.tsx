@@ -4,6 +4,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { Camera, CameraOff, CheckCircle2, ScanLine, UserCheck, XCircle } from 'lucide-react';
 import { get } from '@/api/client';
 import { getToken } from '@/auth/token';
+import { apiUrl } from '@/lib/apiBase';
 import type { Event, EventReport } from '@/api/types';
 import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/Button';
@@ -80,14 +81,14 @@ export function ScannerPage() {
       if (modeRef.current === 'members') {
         // A member QR is a signed token (three dot-separated parts); anything else is treated as a student ID.
         const jwt = /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token);
-        const url = jwt ? `/api/admin/members/x/verify?qr_token=${encodeURIComponent(token)}` : `/api/admin/members/${encodeURIComponent(token)}/verify`;
+        const url = jwt ? apiUrl(`/admin/members/x/verify?qr_token=${encodeURIComponent(token)}`) : apiUrl(`/admin/members/${encodeURIComponent(token)}/verify`);
         const res = await fetch(url, { headers: { Authorization: `Bearer ${getToken()}` } });
         const body = await res.json().catch(() => null);
         r = res.ok && body
           ? { ok: !!body.valid, reason: body.valid ? undefined : body.reason, member: body.member ? { ...body.member, expiry_date: body.expiry_date } : undefined }
           : { ok: false, reason: res.status === 401 ? 'Session expired. Sign in again.' : res.status === 429 ? 'Too many scans. Wait a few seconds.' : body?.error || `Check failed (${res.status}).` };
       } else {
-      const res = await fetch('/api/admin/checkin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` }, body: JSON.stringify({ qr_token: token, event_id: eventRef.current || undefined }) });
+      const res = await fetch(apiUrl('/admin/checkin'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` }, body: JSON.stringify({ qr_token: token, event_id: eventRef.current || undefined }) });
       const body = await res.json().catch(() => null);
       // 200 and 409 carry a check-in result; anything else (401/403/429/400) is an error envelope or plain text.
       if ((res.ok || res.status === 409) && body && typeof body.ok === 'boolean') r = { ...body, reason: localTimes(body.reason) };

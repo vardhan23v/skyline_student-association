@@ -1,0 +1,25 @@
+# The frontend build imports two files from ../backend (src/lib/password-rules.ts and
+# data/common-passwords.txt), so the backend source cannot be excluded wholesale.
+
+node_modules
+**/node_modules
+.git
+.gitignore
+
+# Build output, local databases and test artefacts
+frontend/dist
+backend/dist
+*.sqlite
+frontend/test-results
+frontend/playwright-report
+frontend/tests/screenshots
+frontend/tests/.tokens.json
+
+# Documentation and design sources are not part of the bundle
+docs
+frontend/design
+
+# Local env files (never upload secrets)
+.env
+.env.*
+!.env.example

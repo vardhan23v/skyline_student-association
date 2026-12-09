@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, CalendarPlus, ExternalLink, MapPin, Sun } from 'lucide-react';
 import { get } from '@/api/client';
 import { getToken } from '@/auth/token';
+import { apiUrl } from '@/lib/apiBase';
 import { Button } from '@/components/Button';
 import { useToast } from '@/components/Toast';
 import type { Ticket } from '@/api/types';
@@ -41,7 +42,7 @@ function googleCalendarUrl(t: Ticket) {
 
 /** Download the ticket's .ics. It needs the Authorization header, so it's fetched and handed over as a blob. */
 async function downloadIcs(id: number) {
-  const res = await fetch(`/api/tickets/${id}/calendar.ics`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } });
+  const res = await fetch(apiUrl(`/tickets/${id}/calendar.ics`), { headers: { Authorization: `Bearer ${getToken() ?? ''}` } });
   if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? 'Could not create the calendar file');
   const url = URL.createObjectURL(new Blob([await res.text()], { type: 'text/calendar' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: `ssa-ticket-${id}.ics` });

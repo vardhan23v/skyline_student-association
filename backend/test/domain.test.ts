@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 import { canonicalHost } from '../src/middleware/canonicalHost';
+import { cors } from '../src/middleware/cors';
 import { appUrl, env } from '../src/config/env';
 import { siteLink } from '../src/lib/email';
 
@@ -39,5 +40,41 @@ describe('domain switch (APP_URL)', () => {
   it('builds email links from APP_URL', () => {
     expect(appUrl('/tickets/7')).toBe(`${env.APP_URL}/tickets/7`);
     expect(siteLink('/me', 'Renew')).toContain(`href="${env.APP_URL}/me"`);
+  });
+
+  it('never 301s /api requests: the API now lives on its own hostname', async () => {
+    const r = await request(prodApp()).get('/api/events').set('Host', 'skyline-api.onrender.com');
+    expect(r.status).toBe(200);
+    expect(r.headers.location).toBeUndefined();
+  });
+});
+
+describe('CORS for the split deployment', () => {
+  const allowed = ['https://skyline-student-association.vercel.app', 'https://skyline-student-association-*.vercel.app'];
+  function app() {
+    const a = express();
+    a.use(cors(allowed));
+    a.get('/api/health', (_req, res) => res.json({ ok: true }));
+    a.post('/api/orders', (_req, res) => res.json({ ok: true }));
+    return a;
+  }
+
+  it('answers a preflight from the Vercel origin with the allow headers', async () => {
+    const r = await request(app()).options('/api/orders').set('Origin', allowed[0])
+      .set('Access-Control-Request-Method', 'POST').set('Access-Control-Request-Headers', 'authorization,content-type');
+    expect(r.status).toBe(204);
+    expect(r.headers['access-control-allow-origin']).toBe(allowed[0]);
+    expect(r.headers['access-control-allow-headers']).toBe('Authorization, Content-Type');
+  });
+
+  it('allows preview deployments through the wildcard entry', async () => {
+    const preview = 'https://skyline-student-association-abc123-vardhan23vs-projects.vercel.app';
+    const r = await request(app()).get('/api/health').set('Origin', preview);
+    expect(r.headers['access-control-allow-origin']).toBe(preview);
+  });
+
+  it('does not grant CORS to an unknown origin', async () => {
+    const r = await request(app()).get('/api/health').set('Origin', 'https://evil.example');
+    expect(r.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
