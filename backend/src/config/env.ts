@@ -28,6 +28,10 @@ const schema = z.object({
   // writes (emails) is built from it, and production 301s any other hostname to it. Required in production.
   APP_URL: z.preprocess((v) => (v === '' ? undefined : v), z.string().url().refine((u) => !u.endsWith('/'), 'APP_URL must not end with a slash')
     .refine((u) => /^https?:\/\/[^/]+$/.test(u), 'APP_URL is an origin only (no path)').optional()),
+  // Comma-separated browser origins allowed to call the API when the SPA is served from another host (Vercel).
+  // `*` is supported inside an entry, e.g. https://skyline-student-association-*.vercel.app for preview deploys.
+  // Unset: APP_URL (plus the Vite dev servers outside production).
+  CORS_ORIGINS: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
 });
 
 const parsed = schema.parse(process.env);
@@ -49,6 +53,13 @@ export const env = {
 };
 /** Absolute URL on the site for `path` (which starts with "/"), e.g. appUrl('/tickets/12'). */
 export const appUrl = (path = '/') => `${env.APP_URL}${path}`;
+/** Browser origins the API answers for. Explicit CORS_ORIGINS wins; otherwise APP_URL (+ Vite dev servers). */
+export const allowedOrigins = (() => {
+  const configured = (parsed.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (configured.length) return configured;
+  const site = parsed.APP_URL ?? `http://localhost:${parsed.PORT}`;
+  return prod ? [site] : [site, 'http://localhost:5173', 'http://localhost:4173'];
+})();
 export const isProd = prod;
 /** Demo payments only stand in for a missing gateway: with Razorpay keys configured, money must go through Razorpay. */
 export const demoPaymentsEnabled = () => env.DEMO_PAYMENTS && !(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);

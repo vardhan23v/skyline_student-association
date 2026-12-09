@@ -4,6 +4,7 @@ import { Download, Undo2 } from 'lucide-react';
 import { get, post } from '@/api/client';
 import type { LedgerRow } from '@/api/types';
 import { getToken } from '@/auth/token';
+import { apiUrl } from '@/lib/apiBase';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/Button';
 import { LabeledInput, LabeledSelect, LabeledTextarea } from '@/components/Input';
@@ -29,7 +30,7 @@ export function LedgerPage() {
     try {
       // No `limit`: the API returns every row for CSV (the JSON view is capped at 500).
       const p = new URLSearchParams(qs); p.set('format', 'csv');
-      const res = await fetch(`/api/admin/finance/ledger?${p}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+      const res = await fetch(apiUrl(`/admin/finance/ledger?${p}`), { headers: { Authorization: `Bearer ${getToken()}` } });
       if (!res.ok) { const body = await res.json().catch(() => null); throw new Error(body?.error ?? `Export failed (${res.status})`); }
       const url = URL.createObjectURL(await res.blob());
       // Firefox needs the anchor in the document, and revoking synchronously can cancel the download.

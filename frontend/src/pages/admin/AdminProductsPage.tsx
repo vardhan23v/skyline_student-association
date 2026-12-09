@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Radio, Search, XCircle } from 'lucide-react';
 import { get, patch, post } from '@/api/client';
 import { getToken } from '@/auth/token';
+import { apiUrl } from '@/lib/apiBase';
 import type { AdminOrderRow, AdminOrdersPage, OrderStatus, Product } from '@/api/types';
 import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -108,7 +109,7 @@ export function AdminOrdersPanel() {
   useEffect(() => {
     const token = getToken();
     if (!token) return;
-    const es = new EventSource(`/api/admin/orders/stream?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(apiUrl(`/admin/orders/stream?token=${encodeURIComponent(token)}`));
     es.onopen = () => setLive('live');
     es.onerror = () => setLive('polling'); // EventSource keeps retrying; onopen flips it back to live
     es.addEventListener('order', (ev) => {
