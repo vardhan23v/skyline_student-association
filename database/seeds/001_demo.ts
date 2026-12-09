@@ -66,8 +66,11 @@ export async function seed(k: Knex): Promise<void> {
     return id as number;
   };
   const pw = Object.fromEntries(DEMO_LOGINS.map((d) => [d.email, d.password]));
-  const adminId = await user('Asha Rao', 'admin@skyline.edu', pw['admin@skyline.edu'], 'admin');
-  const coreId = await user('Core Admin', 'core@skyline.edu', pw['core@skyline.edu'], 'admin');
+  // On a public staging URL the documented admin passwords must not work. When set, this env override replaces
+  // both admin passwords only; the ordinary demo users keep the documented logins.
+  const adminPw = process.env.DEMO_ADMIN_PASSWORD?.trim() || pw['admin@skyline.edu'];
+  const adminId = await user('Asha Rao', 'admin@skyline.edu', adminPw, 'admin');
+  const coreId = await user('Core Admin', 'core@skyline.edu', adminPw, 'admin');
   const memberId = await user('Meera Iyer', 'member@skyline.edu', pw['member@skyline.edu'], 'user');
   const studentId = await user('Rohan Das', 'student@skyline.edu', pw['student@skyline.edu'], 'user');
   const lapsedId = await user('Kiran Rao', 'lapsed@skyline.edu', pw['lapsed@skyline.edu'], 'user');

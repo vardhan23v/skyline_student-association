@@ -410,7 +410,7 @@ Three managed pieces: the SPA on Vercel, the API on Render, and MySQL on Aiven.
 |---|---|---|
 | SPA | Vercel, root directory `frontend/` | Static `dist` from Vite, SPA fallback and asset caching in `frontend/vercel.json`. Calls the API with an absolute base from `VITE_API_BASE_URL`. |
 | API | Render web service (`render.yaml`), Node 22 | Express serves `/api/*` only. Health check `/health` (plain `ok`); `/api/health` stays JSON for clients. |
-| DB | Aiven for MySQL 8 | `DATABASE_URL` is a `mysql://` URI; migrations run in the start command |
+| DB | SQLite now; Aiven MySQL 8 when `DATABASE_URL` is set | The staging service currently uses an empty, ephemeral SQLite file on Render. Attach MySQL before real use; migrations run in the start command either way |
 | Files | Cloudinary | Unsigned upload preset for receipts restricted by folder + size |
 | Payments | Razorpay test mode for demo | Webhook URL = `https://skyline-student-association-api.onrender.com/api/webhooks/payment` |
 | Jobs | Same API process (`node-cron`) | One instance so jobs don't double-run; the free Render plan sleeps when idle |
@@ -419,7 +419,7 @@ Build & start (Render, repo root so Knex can see `database/migrations`):
 
 ```
 build: npm --prefix backend ci --include=dev && npm --prefix backend run build
-start: npm --prefix backend run migrate && npm --prefix backend start
+start: npm --prefix backend run migrate && npm --prefix backend run seed:if-enabled && npm --prefix backend start
 ```
 
 Vercel build: `npm ci --include=dev && npm run build` inside `frontend/`, output `dist`.

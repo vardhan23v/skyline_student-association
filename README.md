@@ -42,14 +42,14 @@ The club's website and operations platform: events with member and non-member ti
 |---|---|---|
 | **App** | https://skyline-student-association-delta.vercel.app | React SPA on Vercel; every `/api` call goes to the Render service |
 | **API** | https://skyline-student-association-api.onrender.com/api | [`/api/health`](https://skyline-student-association-api.onrender.com/api/health) returns JSON, `/health` a plain `ok` for Render |
-| **Database** | Aiven for MySQL 8 | External managed MySQL; Knex migrations run on every boot |
-| **Payments** | Demo mode | `DEMO_PAYMENTS=true`: every checkout shows **Pay (demo)** and settles through the real server path. Razorpay is wired and switches on with keys |
+| **Database** | SQLite, ephemeral | **Temporary:** no MySQL host is attached yet, so the API uses Render's ephemeral disk. Set `DATABASE_URL` to Aiven for MySQL 8 before real use; Knex migrations run on every boot |
+| **Payments** | Disabled | `DEMO_PAYMENTS=false` and no Razorpay keys, so checkout is not available yet. Demo mode or Razorpay keys switch it on |
 
 > [!IMPORTANT]
-> **The production database is empty until the Railway data is imported.** This migration could not reach the original Railway project (it lives under a different Railway account), so no demo seed was loaded and no users exist yet. See [Deployment](#%EF%B8%8F-deployment) for the import and first-admin steps.
+> **This is an infrastructure migration, not a data migration.** The original Railway project was under a different Railway account and the data is no longer available, so nothing was imported and the demo seed was not run. The API currently starts with an empty, **ephemeral** SQLite database; anything created is lost when Render restarts or spins down. Attach MySQL before sharing the site.
 
 > [!WARNING]
-> Earlier versions of this README published demo account passwords. They are **not** reproduced here and must be treated as compromised. Rotate every seeded password before loading any demo data, and never enable `ALLOW_DEMO_SEED` on a site with real members.
+> Earlier versions of this README published demo account passwords. They are **not** reproduced here and must be treated as compromised. The staging deployment seeds with `DEMO_ADMIN_PASSWORD` so the documented admin login is not valid; rotate the ordinary demo user passwords before any real use, and never enable `ALLOW_DEMO_SEED` on a site with real members.
 
 ---
 
@@ -206,6 +206,7 @@ Read and validated in [`backend/src/config/env.ts`](backend/src/config/env.ts); 
 | `MEMBERSHIP_YEAR_END` | `06-30` | Academic year end (`MM-DD`); memberships run to it |
 | `APP_TIMEZONE` | `Asia/Kolkata` | The club calendar for expiry, reminders and cron |
 | `ALLOW_DEMO_SEED` / `SEED_FORCE` | `false` | Seed on boot / wipe a non-empty database for one boot |
+| `DEMO_ADMIN_PASSWORD` | — | Staging seed only: replaces both seeded admin passwords, so the documented demo admin login cannot be used. Ordinary demo users keep their documented logins |
 | `RESEND_API_KEY` · `EMAIL_FROM` | — · `ssa@example.com` | Email; without a key, emails are logged |
 | `CLOUDINARY_URL` | — | Receipt storage; inline otherwise |
 | `LLM_API_KEY` | — | AI Secretary model; a keyword router over the same tools otherwise |
@@ -364,7 +365,7 @@ render deploys create <service-id> --confirm          # redeploy the current bra
 ```
 
 Build: `npm --prefix backend ci --include=dev && npm --prefix backend run build`
-Start: `npm --prefix backend run migrate && npm --prefix backend start`
+Start: `npm --prefix backend run migrate && npm --prefix backend run seed:if-enabled && npm --prefix backend start`
 
 Set at minimum `DATABASE_URL`, `APP_URL`, `CORS_ORIGINS`, `JWT_SECRET`, `QR_SECRET`, and `NODE_ENV=production`. Generate the two secrets with `openssl rand -hex 48` and never paste them into a commit, an issue or a log.
 
@@ -383,24 +384,28 @@ vercel deploy            # preview
 vercel deploy --prod     # production
 ```
 
-### Database (Aiven for MySQL 8)
+### Database (attach MySQL before real use)
 
-Create a free MySQL 8 service, then a database and user, and copy the service URI into Render's `DATABASE_URL` (append `?ssl-mode=required` if the provider's URI does not include TLS). Knex migrations run automatically on every boot; they are additive and safe to re-run.
+The service currently runs without `DATABASE_URL`, which means **SQLite on Render's ephemeral disk**. That is deliberate only for this staging check: it resets on every deploy, restart or spin-down, so do not create real accounts against it.
+
+When a MySQL 8 host is available, create a database and user, then set the service URI as `DATABASE_URL` on Render (append `?ssl-mode=required` if the provider's URI does not include TLS) and redeploy. Knex migrations run automatically on every boot; they are additive and safe to re-run.
 
 ```bash
+# Example with Aiven
 avn service create skyline-mysql -t mysql --plan free --cloud <cloud>
 avn service get skyline-mysql --format '{service_uri}'
 ```
 
-### Importing the Railway data
+### Data status
 
-The original Railway project is under a different Railway account and was not reachable from this migration, so **no production data has been imported and no demo seed was run**. When a dump is available:
+There was no data to migrate: the old Railway project belonged to a different Railway account and its database is no longer available. No dump was imported and the demo seed was not run. The deployed database is therefore empty.
+
+Before announcing the move, attach MySQL, create the first admin through the app (never the demo seed), and seed only content you are willing to keep. If a dump ever surfaces:
 
 1. Take a fresh dump and a checksum: `mysqldump --single-transaction --routines --triggers … > skyline.sql`.
-2. Import into Aiven: `mysql --host … --user … -p skyline < skyline.sql`.
+2. Import it into the new MySQL database.
 3. Compare row counts for `users`, `events`, `registrations`, `orders`, `payments`, `ledger_entries`, `fundraisers` and `tasks` against the source.
-4. Boot the API and confirm `/api/stats` matches the source; check the append-only ledger totals before announcing the move.
-5. Create or rotate the first admin account through the app, not the demo seed. Never set `ALLOW_DEMO_SEED=true` against imported data.
+4. Confirm `/api/stats` matches and check the append-only ledger totals before announcing the move.
 
 ### Domain
 
