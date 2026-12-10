@@ -450,6 +450,12 @@ npm --prefix backend run typecheck               # strict, API
 npm --prefix frontend run typecheck              # strict, SPA
 npm run build && DEMO_PAYMENTS=true ALLOW_DEMO_SEED=true PORT=8099 npm start   # then:
 npm --prefix frontend run test:responsive        # Playwright, 4 viewports
+
+# Against the split deployment (PW_CHANNEL=bundled avoids requiring Google Chrome):
+BASE_URL=https://skyline-student-association-delta.vercel.app \
+API_BASE_URL=https://skyline-student-association-api.onrender.com \
+DEMO_ADMIN_PASSWORD=<the Render value> PW_CHANNEL=bundled \
+npm --prefix frontend run test:responsive
 ```
 
 | Area | How it's held |
