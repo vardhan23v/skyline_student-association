@@ -12,5 +12,6 @@ export default defineConfig({
   workers: 2,
   reporter: [['list']],
   globalSetup: './tests/global-setup.ts',
-  use: { baseURL: process.env.BASE_URL ?? 'http://localhost:8099', channel: 'chrome', headless: true },
+  // `chrome` uses the installed Google Chrome; PW_CHANNEL=bundled uses Playwright's own Chromium (CI, other machines).
+  use: { baseURL: process.env.BASE_URL ?? 'http://localhost:8099', ...(process.env.PW_CHANNEL === 'bundled' ? {} : { channel: process.env.PW_CHANNEL ?? 'chrome' }), headless: true },
 });
